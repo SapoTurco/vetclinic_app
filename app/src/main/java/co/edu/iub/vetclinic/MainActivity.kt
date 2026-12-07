@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import co.edu.iub.vetclinic.ui.navigation.AppNavigation
+import co.edu.iub.vetclinic.navigation.AppNavigation
 import co.edu.iub.vetclinic.ui.theme.VetClinicTheme
 import dagger.hilt.android.AndroidEntryPoint
 

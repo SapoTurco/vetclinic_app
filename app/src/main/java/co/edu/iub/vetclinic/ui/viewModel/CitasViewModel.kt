@@ -1,4 +1,5 @@
 package co.edu.iub.vetclinic.ui.viewModel
+
 import co.edu.iub.vetclinic.ui.state.CitasUiState
 
 import androidx.lifecycle.ViewModel
@@ -14,8 +15,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
-
-
 
 @HiltViewModel
 class CitasViewModel @Inject constructor(

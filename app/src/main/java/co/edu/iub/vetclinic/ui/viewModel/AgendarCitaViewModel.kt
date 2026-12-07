@@ -1,4 +1,5 @@
 package co.edu.iub.vetclinic.ui.viewModel
+
 import co.edu.iub.vetclinic.ui.state.AgendarCitaUiState
 
 import androidx.lifecycle.ViewModel
@@ -22,8 +23,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
-
-
 
 @HiltViewModel
 class AgendarCitaViewModel @Inject constructor(

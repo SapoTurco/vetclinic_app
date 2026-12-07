@@ -1,4 +1,5 @@
 package co.edu.iub.vetclinic.ui.viewModel
+
 import co.edu.iub.vetclinic.ui.state.PagosUiState
 
 import androidx.lifecycle.ViewModel
@@ -15,8 +16,6 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.LocalDate
 import javax.inject.Inject
-
-
 
 @HiltViewModel
 class PagosViewModel @Inject constructor(

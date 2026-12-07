@@ -1,4 +1,5 @@
 package co.edu.iub.vetclinic.ui.viewModel
+
 import co.edu.iub.vetclinic.ui.state.MascotaFormUiState
 
 import androidx.lifecycle.SavedStateHandle
@@ -19,8 +20,6 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
-
-
 
 @HiltViewModel
 class MascotaFormViewModel @Inject constructor(

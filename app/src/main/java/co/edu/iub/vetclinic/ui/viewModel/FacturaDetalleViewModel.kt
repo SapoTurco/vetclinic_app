@@ -1,4 +1,5 @@
 package co.edu.iub.vetclinic.ui.viewModel
+
 import co.edu.iub.vetclinic.ui.state.FacturaDetalleUiState
 
 import androidx.lifecycle.SavedStateHandle
@@ -15,8 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-
 
 @HiltViewModel
 class FacturaDetalleViewModel @Inject constructor(

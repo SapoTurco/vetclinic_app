@@ -1,7 +1,7 @@
 package co.edu.iub.vetclinic.data.remote
 
 import co.edu.iub.vetclinic.data.local.SessionManager
-import co.edu.iub.vetclinic.data.remote.dto.ErrorResponseDto
+import co.edu.iub.vetclinic.data.remote.response.ErrorResponseDto
 import com.google.gson.Gson
 import retrofit2.HttpException
 import java.io.IOException
