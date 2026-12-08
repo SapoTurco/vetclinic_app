@@ -288,6 +288,35 @@ fun AgendarCitaScreen(
                     }
                     FieldError(state.errorHorario)
 
+                    val servicioSeleccionado = state.servicios
+                        .firstOrNull { it.idServicio == state.idServicio }
+                    val ultimaHora = state.slots.lastOrNull()
+                    if (servicioSeleccionado != null && ultimaHora != null) {
+                        val finUltima = ultimaHora.plusMinutes(
+                            servicioSeleccionado.duracionMinutos.toLong()
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Última cita disponible: " +
+                                "${ultimaHora.formatTime()} – ${finUltima.formatTime()}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = VetTextMuted
+                        )
+                    }
+                    val slotSeleccionado = state.slotSeleccionado
+                    if (servicioSeleccionado != null && slotSeleccionado != null) {
+                        val finSeleccionada = slotSeleccionado.plusMinutes(
+                            servicioSeleccionado.duracionMinutos.toLong()
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "La cita terminará aproximadamente a las " +
+                                finSeleccionada.formatTime(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = VetPrimary
+                        )
+                    }
+
                     Spacer(Modifier.height(22.dp))
                     VetTextField(
                         value = state.motivo,
