@@ -28,7 +28,6 @@ data class RestablecerPasswordUiState(
     val confirmPassword: String = "",
     val passwordVisible: Boolean = false,
     val loading: Boolean = false,
-    val tokenError: String? = null,
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
     val error: String? = null,

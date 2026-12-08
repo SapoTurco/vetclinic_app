@@ -3,7 +3,6 @@ package co.edu.iub.vetclinic.ui.screens.auth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -11,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -75,25 +73,12 @@ fun RestablecerPasswordScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = if (state.token.isBlank()) {
-                        "Pega el código o el enlace completo que recibiste por correo. Debe tener al menos 8 caracteres."
-                    } else {
-                        "Código cargado desde el correo. Elige una nueva contraseña de al menos 8 caracteres."
-                    },
+                    text = "Elige una nueva contraseña de al menos 8 caracteres y confírmala.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = VetTextMuted
                 )
                 Spacer(Modifier.height(20.dp))
 
-                VetTextField(
-                    value = state.token,
-                    onValueChange = viewModel::onTokenChange,
-                    label = "Código o enlace de recuperación",
-                    leadingIcon = Icons.Filled.Key,
-                    isError = state.tokenError != null,
-                    supportingText = state.tokenError
-                )
-                Spacer(Modifier.height(14.dp))
                 VetTextField(
                     value = state.password,
                     onValueChange = viewModel::onPasswordChange,
@@ -151,13 +136,6 @@ fun RestablecerPasswordScreen(
                     text = "Guardar contraseña",
                     onClick = viewModel::restablecer,
                     loading = state.loading
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "El código vence en 1 hora y solo puede usarse una vez.",
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = VetTextMuted
                 )
             }
         }

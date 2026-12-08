@@ -27,7 +27,7 @@ class RestablecerPasswordViewModel @Inject constructor(
         } else {
             value.trim()
         }
-        it.copy(token = limpio, tokenError = null, error = null)
+        it.copy(token = limpio, error = null)
     }
 
     fun onPasswordChange(value: String) = _uiState.update {
@@ -44,10 +44,13 @@ class RestablecerPasswordViewModel @Inject constructor(
 
     fun restablecer() {
         val state = _uiState.value
-        val tokenError = if (state.token.isBlank()) {
-            "Pega el código o el enlace que recibiste por correo."
-        } else {
-            null
+        if (state.token.isBlank()) {
+            _uiState.update {
+                it.copy(
+                    error = "El enlace no contiene un código válido. Solicita un nuevo correo de recuperación."
+                )
+            }
+            return
         }
         val passwordError = when {
             state.password.isBlank() -> "Ingresa una nueva contraseña."
@@ -59,10 +62,9 @@ class RestablecerPasswordViewModel @Inject constructor(
             state.password != state.confirmPassword -> "Las contraseñas no coinciden."
             else -> null
         }
-        if (listOf(tokenError, passwordError, confirmPasswordError).any { it != null }) {
+        if (listOf(passwordError, confirmPasswordError).any { it != null }) {
             _uiState.update {
                 it.copy(
-                    tokenError = tokenError,
                     passwordError = passwordError,
                     confirmPasswordError = confirmPasswordError,
                     error = null
