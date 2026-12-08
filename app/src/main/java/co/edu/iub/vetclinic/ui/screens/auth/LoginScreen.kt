@@ -2,7 +2,9 @@ package co.edu.iub.vetclinic.ui.screens.auth
 
 import co.edu.iub.vetclinic.ui.viewModel.LoginViewModel
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Card
@@ -30,14 +31,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.text.KeyboardOptions
+import co.edu.iub.vetclinic.R
 import co.edu.iub.vetclinic.ui.components.ErrorBanner
 import co.edu.iub.vetclinic.ui.components.PrimaryButton
 import co.edu.iub.vetclinic.ui.components.VetTextField
@@ -209,14 +212,14 @@ private fun LoginHeader() {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.16f)) {
-                Icon(
-                    imageVector = Icons.Filled.Pets,
-                    contentDescription = null,
-                    modifier = Modifier.padding(16.dp).size(40.dp),
-                    tint = Color.White
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.logo_vetclinic),
+                contentDescription = "Logo de VetClinic",
+                modifier = Modifier
+                    .size(96.dp)
+                    .clip(CircleShape)
+                    .border(3.dp, Color.White.copy(alpha = 0.85f), CircleShape)
+            )
             Spacer(Modifier.height(12.dp))
             Text(
                 text = "VetClinic",

@@ -2,7 +2,9 @@ package co.edu.iub.vetclinic.ui.screens.home
 
 import co.edu.iub.vetclinic.ui.viewModel.HomeViewModel
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -36,14 +39,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.edu.iub.vetclinic.R
 import co.edu.iub.vetclinic.domain.model.Cita
 import co.edu.iub.vetclinic.domain.model.Cliente
 import co.edu.iub.vetclinic.ui.components.AvatarCircle
@@ -253,14 +259,14 @@ private fun HomeHeader(cliente: Cliente?) {
                         color = Color.White.copy(alpha = 0.85f)
                     )
                 }
-                Surface(shape = RoundedCornerShape(50), color = Color.White.copy(alpha = 0.16f)) {
-                    Icon(
-                        imageVector = Icons.Filled.Pets,
-                        contentDescription = null,
-                        modifier = Modifier.padding(9.dp).size(22.dp),
-                        tint = Color.White
-                    )
-                }
+                Image(
+                    painter = painterResource(R.drawable.logo_vetclinic),
+                    contentDescription = "Logo de VetClinic",
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, Color.White.copy(alpha = 0.85f), CircleShape)
+                )
             }
             Spacer(Modifier.height(14.dp))
             Text(
