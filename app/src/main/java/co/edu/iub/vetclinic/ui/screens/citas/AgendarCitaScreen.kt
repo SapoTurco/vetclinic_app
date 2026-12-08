@@ -4,6 +4,8 @@ import co.edu.iub.vetclinic.ui.viewModel.AgendarCitaViewModel
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,10 +14,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -68,6 +74,7 @@ import co.edu.iub.vetclinic.util.formatFull
 import co.edu.iub.vetclinic.util.formatMonthYear
 import co.edu.iub.vetclinic.util.formatTime
 import co.edu.iub.vetclinic.util.label
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -79,6 +86,18 @@ fun AgendarCitaScreen(
     viewModel: AgendarCitaViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val motivoRequester = remember { BringIntoViewRequester() }
+    val motivoInteraction = remember { MutableInteractionSource() }
+    val motivoFocused by motivoInteraction.collectIsFocusedAsState()
+
+    LaunchedEffect(motivoFocused) {
+        if (motivoFocused) {
+            delay(350)
+            motivoRequester.bringIntoView()
+            delay(350)
+            motivoRequester.bringIntoView()
+        }
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refrescar()
@@ -112,6 +131,7 @@ fun AgendarCitaScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
@@ -318,14 +338,23 @@ fun AgendarCitaScreen(
                     }
 
                     Spacer(Modifier.height(22.dp))
-                    VetTextField(
-                        value = state.motivo,
-                        onValueChange = viewModel::onMotivoChange,
-                        label = "Motivo de la cita *",
-                        singleLine = false,
-                        minLines = 2
-                    )
-                    FieldError(state.errorMotivo)
+                    Box(
+                        modifier = Modifier
+                            .bringIntoViewRequester(motivoRequester)
+                            .padding(bottom = if (motivoFocused) 180.dp else 0.dp)
+                    ) {
+                        Column {
+                            VetTextField(
+                                value = state.motivo,
+                                onValueChange = viewModel::onMotivoChange,
+                                label = "Motivo de la cita *",
+                                singleLine = false,
+                                minLines = 2,
+                                interactionSource = motivoInteraction
+                            )
+                            FieldError(state.errorMotivo)
+                        }
+                    }
 
                     Spacer(Modifier.height(22.dp))
                     PrimaryButton(

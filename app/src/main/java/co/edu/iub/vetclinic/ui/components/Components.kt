@@ -3,6 +3,7 @@ package co.edu.iub.vetclinic.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -230,7 +231,8 @@ fun VetTextField(
     supportingText: String? = null,
     singleLine: Boolean = true,
     minLines: Int = 1,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null
 ) {
     OutlinedTextField(
         value = value,
@@ -250,6 +252,7 @@ fun VetTextField(
         singleLine = singleLine,
         minLines = minLines,
         enabled = enabled,
+        interactionSource = interactionSource,
         shape = MaterialTheme.shapes.medium,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = VetPrimary,
