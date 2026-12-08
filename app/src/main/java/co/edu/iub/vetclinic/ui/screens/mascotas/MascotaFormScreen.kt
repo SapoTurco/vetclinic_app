@@ -88,13 +88,17 @@ fun MascotaFormScreen(
                     value = state.nombre,
                     onValueChange = viewModel::onNombreChange,
                     label = "Nombre",
-                    leadingIcon = Icons.Filled.Pets
+                    leadingIcon = Icons.Filled.Pets,
+                    isError = state.nombreError != null,
+                    supportingText = state.nombreError
                 )
                 Spacer(Modifier.height(12.dp))
                 VetTextField(
                     value = state.especie,
                     onValueChange = viewModel::onEspecieChange,
-                    label = "Especie (perro, gato, etc.)"
+                    label = "Especie (perro, gato, etc.)",
+                    isError = state.especieError != null,
+                    supportingText = state.especieError
                 )
                 Spacer(Modifier.height(12.dp))
                 VetTextField(
@@ -133,7 +137,9 @@ fun MascotaFormScreen(
                     onValueChange = viewModel::onFechaNacimientoChange,
                     label = "Fecha de nacimiento (dd/mm/aaaa)",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    visualTransformation = DateVisualTransformation()
+                    visualTransformation = DateVisualTransformation(),
+                    isError = state.fechaNacimientoError != null,
+                    supportingText = state.fechaNacimientoError
                 )
                 Spacer(Modifier.height(12.dp))
                 VetTextField(
@@ -141,7 +147,9 @@ fun MascotaFormScreen(
                     onValueChange = viewModel::onPesoChange,
                     label = "Peso en kg (opcional)",
                     leadingIcon = Icons.Filled.Scale,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    isError = state.pesoError != null,
+                    supportingText = state.pesoError
                 )
                 Spacer(Modifier.height(12.dp))
                 VetTextField(

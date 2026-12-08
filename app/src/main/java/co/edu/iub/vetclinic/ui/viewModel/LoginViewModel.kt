@@ -22,11 +22,11 @@ class LoginViewModel @Inject constructor(
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     fun onCorreoChange(value: String) {
-        _uiState.update { it.copy(correo = value, error = null) }
+        _uiState.update { it.copy(correo = value, correoError = null, error = null) }
     }
 
     fun onPasswordChange(value: String) {
-        _uiState.update { it.copy(password = value, error = null) }
+        _uiState.update { it.copy(password = value, passwordError = null, error = null) }
     }
 
     fun togglePasswordVisibility() {
@@ -40,12 +40,20 @@ class LoginViewModel @Inject constructor(
     fun iniciarSesion() {
         val state = _uiState.value
         val correo = state.correo.trim()
-        if (correo.isBlank() || !correo.contains("@")) {
-            _uiState.update { it.copy(error = "Ingresa un correo electrónico válido.") }
-            return
+        val correoError = when {
+            correo.isBlank() -> "Ingresa tu correo electrónico."
+            !correo.contains("@") -> "Ingresa un correo electrónico válido."
+            else -> null
         }
-        if (state.password.isBlank()) {
-            _uiState.update { it.copy(error = "Ingresa tu contraseña.") }
+        val passwordError = if (state.password.isBlank()) "Ingresa tu contraseña." else null
+        if (correoError != null || passwordError != null) {
+            _uiState.update {
+                it.copy(
+                    correoError = correoError,
+                    passwordError = passwordError,
+                    error = null
+                )
+            }
             return
         }
         viewModelScope.launch {

@@ -27,5 +27,5 @@ data class Cita(
         get() = estado == EstadoCita.PENDIENTE || estado == EstadoCita.CONFIRMADA
 
     val esPasada: Boolean
-        get() = fecha?.isBefore(LocalDate.now()) == true
+        get() = fecha?.isBefore(HorarioClinica.hoy()) == true
 }

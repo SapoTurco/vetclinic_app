@@ -5,10 +5,12 @@ import co.edu.iub.vetclinic.ui.state.MascotaFormUiState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.edu.iub.vetclinic.domain.model.HorarioClinica
 import co.edu.iub.vetclinic.domain.model.SexoMascota
 import co.edu.iub.vetclinic.domain.repository.MascotaData
 import co.edu.iub.vetclinic.domain.usecase.GetMascotaUseCase
 import co.edu.iub.vetclinic.domain.usecase.GetMiPerfilUseCase
+import co.edu.iub.vetclinic.domain.usecase.GetMisMascotasUseCase
 import co.edu.iub.vetclinic.domain.usecase.SaveMascotaUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +28,7 @@ class MascotaFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getMiPerfil: GetMiPerfilUseCase,
     private val getMascota: GetMascotaUseCase,
+    private val getMisMascotas: GetMisMascotasUseCase,
     private val saveMascota: SaveMascotaUseCase
 ) : ViewModel() {
 
@@ -87,18 +90,36 @@ class MascotaFormViewModel @Inject constructor(
         }
     }
 
-    fun onNombreChange(value: String) = _uiState.update { it.copy(nombre = value, error = null) }
-    fun onEspecieChange(value: String) = _uiState.update { it.copy(especie = value, error = null) }
+    fun onNombreChange(value: String) = _uiState.update {
+        it.copy(nombre = value, nombreError = null, error = null)
+    }
+
+    fun onEspecieChange(value: String) = _uiState.update {
+        it.copy(especie = value, especieError = null, error = null)
+    }
+
     fun onRazaChange(value: String) = _uiState.update { it.copy(raza = value, error = null) }
+
     fun onSexoChange(value: SexoMascota) = _uiState.update { it.copy(sexo = value, error = null) }
+
     fun onFechaNacimientoChange(value: String) {
         val digitos = value.filter { it.isDigit() }.take(8)
-        _uiState.update { it.copy(fechaNacimiento = digitos, error = null) }
+        _uiState.update {
+            it.copy(fechaNacimiento = digitos, fechaNacimientoError = null, error = null)
+        }
     }
+
     fun onPesoChange(value: String) = _uiState.update {
-        it.copy(peso = value.filter { c -> c.isDigit() || c == '.' || c == ',' }, error = null)
+        it.copy(
+            peso = value.filter { c -> c.isDigit() || c == '.' || c == ',' },
+            pesoError = null,
+            error = null
+        )
     }
-    fun onObservacionesChange(value: String) = _uiState.update { it.copy(observaciones = value, error = null) }
+
+    fun onObservacionesChange(value: String) = _uiState.update {
+        it.copy(observaciones = value, error = null)
+    }
 
     fun guardar() {
         val state = _uiState.value
@@ -107,28 +128,44 @@ class MascotaFormViewModel @Inject constructor(
             _uiState.update { it.copy(error = "No se pudo identificar al cliente.") }
             return
         }
-        if (state.nombre.isBlank()) {
-            _uiState.update { it.copy(error = "Ingresa el nombre de la mascota.") }
-            return
+
+        val nombreError = if (state.nombre.isBlank()) {
+            "Ingresa el nombre de la mascota."
+        } else {
+            null
         }
-        if (state.especie.isBlank()) {
-            _uiState.update { it.copy(error = "Ingresa la especie de la mascota.") }
-            return
+        val especieError = if (state.especie.isBlank()) {
+            "Ingresa la especie de la mascota."
+        } else {
+            null
         }
 
         val fecha = if (state.fechaNacimiento.isBlank()) null else parseFecha(state.fechaNacimiento)
-        if (state.fechaNacimiento.isNotBlank() && fecha == null) {
-            _uiState.update { it.copy(error = "Usa el formato dd/mm/aaaa para la fecha de nacimiento.") }
-            return
-        }
-        if (fecha != null && fecha.isAfter(LocalDate.now())) {
-            _uiState.update { it.copy(error = "La fecha de nacimiento no puede ser futura.") }
-            return
+        val fechaError = when {
+            state.fechaNacimiento.isBlank() -> null
+            fecha == null -> "Usa el formato dd/mm/aaaa para la fecha de nacimiento."
+            fecha.isAfter(HorarioClinica.hoy()) -> "La fecha de nacimiento no puede ser futura."
+            else -> null
         }
 
         val peso = if (state.peso.isBlank()) null else state.peso.replace(',', '.').toBigDecimalOrNull()
-        if (state.peso.isNotBlank() && (peso == null || peso <= BigDecimal.ZERO || peso > BigDecimal(500))) {
-            _uiState.update { it.copy(error = "El peso debe estar entre 0.01 y 500 kg.") }
+        val pesoError = when {
+            state.peso.isBlank() -> null
+            peso == null || peso < BigDecimal("0.01") || peso > BigDecimal("500") ->
+                "El peso debe estar entre 0.01 y 500 kg."
+            else -> null
+        }
+
+        if (listOf(nombreError, especieError, fechaError, pesoError).any { it != null }) {
+            _uiState.update {
+                it.copy(
+                    nombreError = nombreError,
+                    especieError = especieError,
+                    fechaNacimientoError = fechaError,
+                    pesoError = pesoError,
+                    error = null
+                )
+            }
             return
         }
 
@@ -144,6 +181,18 @@ class MascotaFormViewModel @Inject constructor(
         )
 
         viewModelScope.launch {
+            if (!state.esEdicion) {
+                val total = getMisMascotas().getOrNull().orEmpty().count { it.estado }
+                if (total >= LIMITE_MASCOTAS) {
+                    _uiState.update {
+                        it.copy(
+                            error = "Límite de $LIMITE_MASCOTAS mascotas alcanzado. " +
+                                "Solicita al recepcionista agregar otra."
+                        )
+                    }
+                    return@launch
+                }
+            }
             _uiState.update { it.copy(saving = true, error = null) }
             val resultado = if (state.esEdicion) {
                 saveMascota.actualizar(state.idMascota, data)
@@ -172,4 +221,8 @@ class MascotaFormViewModel @Inject constructor(
 
     private fun LocalDate.formatNacimiento(): String =
         format(DateTimeFormatter.ofPattern("ddMMyyyy"))
+
+    private companion object {
+        const val LIMITE_MASCOTAS = 5
+    }
 }

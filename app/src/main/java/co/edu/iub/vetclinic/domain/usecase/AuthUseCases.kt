@@ -21,3 +21,20 @@ class LogoutUseCase(private val repo: AuthRepository) {
 class ObserveSessionUseCase(private val repo: AuthRepository) {
     operator fun invoke(): Flow<Session?> = repo.session
 }
+
+class CambiarPasswordUseCase(private val repo: AuthRepository) {
+    suspend operator fun invoke(
+        passwordActual: String,
+        nuevaPassword: String
+    ): Result<Unit> = repo.cambiarPassword(passwordActual, nuevaPassword)
+}
+
+class SolicitarRecuperacionUseCase(private val repo: AuthRepository) {
+    suspend operator fun invoke(correo: String): Result<String> =
+        repo.solicitarRecuperacion(correo.trim().lowercase())
+}
+
+class RestablecerPasswordUseCase(private val repo: AuthRepository) {
+    suspend operator fun invoke(token: String, password: String): Result<Unit> =
+        repo.restablecerPassword(token.trim(), password)
+}

@@ -58,6 +58,7 @@ import co.edu.iub.vetclinic.ui.theme.VetTextMuted
 @Composable
 fun LoginScreen(
     onGoRegister: () -> Unit,
+    onForgotPassword: () -> Unit,
     viewModel: LoginViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -99,7 +100,9 @@ fun LoginScreen(
                         onValueChange = viewModel::onCorreoChange,
                         label = "Correo electrónico",
                         leadingIcon = Icons.Filled.Email,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        isError = state.correoError != null,
+                        supportingText = state.correoError
                     )
                     Spacer(Modifier.height(14.dp))
                     VetTextField(
@@ -113,6 +116,8 @@ fun LoginScreen(
                             PasswordVisualTransformation()
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        isError = state.passwordError != null,
+                        supportingText = state.passwordError,
                         trailingIcon = {
                             IconButton(onClick = viewModel::togglePasswordVisibility) {
                                 Icon(
@@ -137,7 +142,19 @@ fun LoginScreen(
                         ErrorBanner(state.error!!)
                     }
 
-                    Spacer(Modifier.height(22.dp))
+                    TextButton(
+                        onClick = onForgotPassword,
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text(
+                            text = "¿Olvidaste tu contraseña?",
+                            color = VetPrimary,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+
+                    Spacer(Modifier.height(10.dp))
                     PrimaryButton(
                         text = "Iniciar sesión",
                         onClick = viewModel::iniciarSesion,

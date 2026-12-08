@@ -4,10 +4,13 @@ import co.edu.iub.vetclinic.domain.model.Calificacion
 import co.edu.iub.vetclinic.domain.model.Cita
 import co.edu.iub.vetclinic.domain.model.EstadoCita
 import co.edu.iub.vetclinic.domain.model.Historial
+import co.edu.iub.vetclinic.domain.model.HorarioClinica
 import co.edu.iub.vetclinic.domain.model.Mascota
 import co.edu.iub.vetclinic.domain.model.Servicio
+import co.edu.iub.vetclinic.domain.model.TipoServicio
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 
 data class CitasUiState(
     val loading: Boolean = true,
@@ -18,7 +21,7 @@ data class CitasUiState(
     val visibles: List<Cita>
         get() {
             val base = if (filtro == null) citas else citas.filter { it.estado == filtro }
-            val hoy = LocalDate.now()
+            val hoy = HorarioClinica.hoy()
             val futuras = base.filter { (it.fecha ?: LocalDate.MIN) >= hoy }
                 .sortedWith(compareBy<Cita> { it.fecha ?: LocalDate.MAX }.thenBy { it.hora })
             val pasadas = base.filter { (it.fecha ?: LocalDate.MIN) < hoy }
@@ -33,15 +36,26 @@ data class AgendarCitaUiState(
     val mascotas: List<Mascota> = emptyList(),
     val servicios: List<Servicio> = emptyList(),
     val idMascota: Int? = null,
+    val tipoServicio: TipoServicio? = null,
     val idServicio: Int? = null,
-    val fecha: LocalDate = LocalDate.now(),
-    val dias: List<LocalDate> = emptyList(),
+    val fecha: LocalDate = HorarioClinica.hoy(),
+    val fechaMinima: LocalDate = HorarioClinica.hoy(),
+    val fechaMaxima: LocalDate = HorarioClinica.hoy().plusMonths(2),
+    val mesVisible: YearMonth = YearMonth.from(fecha),
+    val horarioApertura: LocalTime = HorarioClinica.jornada(fecha).apertura,
+    val horarioCierre: LocalTime = HorarioClinica.jornada(fecha).cierre,
+    val diaFestivo: Boolean = HorarioClinica.esFestivo(fecha),
     val slots: List<LocalTime> = emptyList(),
     val slotSeleccionado: LocalTime? = null,
     val cargandoSlots: Boolean = false,
     val motivo: String = "",
     val creando: Boolean = false,
-    val creada: Boolean = false
+    val creada: Boolean = false,
+    val errorMascota: String? = null,
+    val errorTipoServicio: String? = null,
+    val errorServicio: String? = null,
+    val errorHorario: String? = null,
+    val errorMotivo: String? = null
 )
 
 data class CitaDetalleUiState(
@@ -51,6 +65,5 @@ data class CitaDetalleUiState(
     val historial: List<Historial> = emptyList(),
     val calificacion: Calificacion? = null,
     val cancelando: Boolean = false,
-    val guardandoCalificacion: Boolean = false,
     val mensaje: String? = null
 )

@@ -20,10 +20,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -39,6 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.edu.iub.vetclinic.domain.model.HorarioClinica
 import co.edu.iub.vetclinic.domain.model.Mascota
 import co.edu.iub.vetclinic.domain.model.SexoMascota
 import co.edu.iub.vetclinic.ui.components.EmptyState
@@ -51,13 +54,13 @@ import co.edu.iub.vetclinic.ui.theme.VetPrimary
 import co.edu.iub.vetclinic.ui.theme.VetPrimarySoft
 import co.edu.iub.vetclinic.ui.theme.VetText
 import co.edu.iub.vetclinic.ui.theme.VetTextMuted
-import java.time.LocalDate
 import java.time.Period
 
 @Composable
 fun MascotasScreen(
     onAgregarMascota: () -> Unit,
     onEditarMascota: (Int) -> Unit,
+    onVerHistorial: (Int) -> Unit,
     viewModel: MascotasViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -127,7 +130,11 @@ fun MascotasScreen(
                     }
                 }
                 items(state.mascotas, key = { it.idMascota }) { mascota ->
-                    MascotaCard(mascota = mascota, onClick = { onEditarMascota(mascota.idMascota) })
+                    MascotaCard(
+                        mascota = mascota,
+                        onClick = { onVerHistorial(mascota.idMascota) },
+                        onEditar = { onEditarMascota(mascota.idMascota) }
+                    )
                 }
             }
         }
@@ -135,7 +142,11 @@ fun MascotasScreen(
 }
 
 @Composable
-private fun MascotaCard(mascota: Mascota, onClick: () -> Unit) {
+private fun MascotaCard(
+    mascota: Mascota,
+    onClick: () -> Unit,
+    onEditar: () -> Unit
+) {
     VetCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -172,7 +183,7 @@ private fun MascotaCard(mascota: Mascota, onClick: () -> Unit) {
                         )
                     }
                     mascota.fechaNacimiento?.let { nacimiento ->
-                        val años = Period.between(nacimiento, LocalDate.now()).years
+                        val años = Period.between(nacimiento, HorarioClinica.hoy()).years
                         if (años >= 0) {
                             Surface(shape = RoundedCornerShape(50), color = VetPrimarySoft) {
                                 Text(
@@ -194,7 +205,19 @@ private fun MascotaCard(mascota: Mascota, onClick: () -> Unit) {
                     )
                 }
             }
-            Icon(Icons.Filled.Edit, contentDescription = "Editar", tint = VetTextMuted)
+            IconButton(onClick = onEditar) {
+                Icon(
+                    imageVector = Icons.Filled.Edit,
+                    contentDescription = "Editar mascota",
+                    tint = VetTextMuted
+                )
+            }
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = "Ver historial",
+                tint = VetTextMuted,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }

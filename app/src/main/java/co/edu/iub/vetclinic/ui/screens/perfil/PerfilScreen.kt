@@ -3,6 +3,7 @@ package co.edu.iub.vetclinic.ui.screens.perfil
 import co.edu.iub.vetclinic.ui.viewModel.PerfilViewModel
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,17 +16,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -41,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -50,16 +58,21 @@ import co.edu.iub.vetclinic.ui.components.AvatarCircle
 import co.edu.iub.vetclinic.ui.components.ErrorBanner
 import co.edu.iub.vetclinic.ui.components.InfoRow
 import co.edu.iub.vetclinic.ui.components.LoadingScreen
+import co.edu.iub.vetclinic.ui.components.SuccessBanner
 import co.edu.iub.vetclinic.ui.components.VetCard
+import co.edu.iub.vetclinic.ui.components.VetTextField
 import co.edu.iub.vetclinic.ui.components.VetTopBar
 import co.edu.iub.vetclinic.ui.theme.VetBackground
 import co.edu.iub.vetclinic.ui.theme.VetError
 import co.edu.iub.vetclinic.ui.theme.VetPrimary
+import co.edu.iub.vetclinic.ui.theme.VetPrimarySoft
 import co.edu.iub.vetclinic.ui.theme.VetText
 import co.edu.iub.vetclinic.ui.theme.VetTextMuted
 
 @Composable
 fun PerfilScreen(
+    onVerCalificaciones: () -> Unit,
+    onCambiarPassword: () -> Unit,
     viewModel: PerfilViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -99,6 +112,10 @@ fun PerfilScreen(
                 ) {
                     if (state.error != null) {
                         ErrorBanner(state.error!!)
+                        Spacer(Modifier.height(12.dp))
+                    }
+                    if (state.mensaje != null) {
+                        SuccessBanner(state.mensaje!!)
                         Spacer(Modifier.height(12.dp))
                     }
 
@@ -143,11 +160,24 @@ fun PerfilScreen(
                     }
 
                     Spacer(Modifier.height(18.dp))
-                    Text(
-                        text = "Datos personales",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = VetText
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Datos personales",
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = VetText
+                        )
+                        IconButton(onClick = viewModel::abrirEdicion) {
+                            Icon(
+                                imageVector = Icons.Filled.Edit,
+                                contentDescription = "Editar celular y correo de contacto",
+                                tint = VetPrimary
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(8.dp))
                     VetCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -158,12 +188,12 @@ fun PerfilScreen(
                             )
                             InfoRow(
                                 Icons.Filled.Phone,
-                                "Teléfono",
+                                "Celular",
                                 cliente.telefono ?: "No registrado"
                             )
                             InfoRow(
                                 Icons.Filled.Email,
-                                "Correo",
+                                "Correo de contacto",
                                 cliente.correo ?: "No registrado"
                             )
                             InfoRow(
@@ -193,6 +223,73 @@ fun PerfilScreen(
                                 "Correo de acceso",
                                 state.session?.correo ?: cliente.correo ?: "No registrado"
                             )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onCambiarPassword() }
+                                    .padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Lock,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = VetPrimary
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    text = "Cambiar contraseña",
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = VetText,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Icon(
+                                    imageVector = Icons.Filled.ChevronRight,
+                                    contentDescription = null,
+                                    tint = VetTextMuted
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+                    VetCard(modifier = Modifier.fillMaxWidth(), onClick = onVerCalificaciones) {
+                        Row(
+                            modifier = Modifier.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = VetPrimarySoft
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Star,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .padding(10.dp)
+                                        .size(20.dp),
+                                    tint = VetPrimary
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Mis calificaciones",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = VetText
+                                )
+                                Text(
+                                    text = "Consulta las opiniones que has enviado.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = VetTextMuted
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Filled.ChevronRight,
+                                contentDescription = null,
+                                tint = VetTextMuted
+                            )
                         }
                     }
 
@@ -217,7 +314,7 @@ fun PerfilScreen(
 
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = "Para actualizar tus datos personales o tu contraseña, comunícate con la clínica.",
+                        text = "Puedes actualizar tu celular y correo de contacto con el lápiz. El correo de acceso se cambia desde la clínica.",
                         style = MaterialTheme.typography.bodySmall,
                         color = VetTextMuted
                     )
@@ -225,6 +322,63 @@ fun PerfilScreen(
                 }
             }
         }
+    }
+
+    if (state.editando) {
+        AlertDialog(
+            onDismissRequest = viewModel::cerrarEdicion,
+            title = { Text("Editar contacto") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(
+                        text = "Estos datos son de contacto. El correo de acceso a la cuenta no cambia.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = VetTextMuted
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    VetTextField(
+                        value = state.telefono,
+                        onValueChange = viewModel::onTelefonoChange,
+                        label = "Celular",
+                        leadingIcon = Icons.Filled.Phone,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        isError = state.telefonoError != null,
+                        supportingText = state.telefonoError
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    VetTextField(
+                        value = state.correoContacto,
+                        onValueChange = viewModel::onCorreoContactoChange,
+                        label = "Correo de contacto",
+                        leadingIcon = Icons.Filled.Email,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        isError = state.correoError != null,
+                        supportingText = state.correoError
+                    )
+                    if (state.error != null) {
+                        Spacer(Modifier.height(12.dp))
+                        ErrorBanner(state.error!!)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = viewModel::guardarContacto,
+                    enabled = !state.guardando
+                ) {
+                    Text(
+                        text = if (state.guardando) "Guardando..." else "Guardar",
+                        color = VetPrimary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::cerrarEdicion) {
+                    Text("Cancelar", color = VetTextMuted)
+                }
+            }
+        )
     }
 
     if (mostrarSalir) {

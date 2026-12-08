@@ -38,17 +38,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import co.edu.iub.vetclinic.domain.model.Calificacion
 import co.edu.iub.vetclinic.domain.model.Cita
 import co.edu.iub.vetclinic.domain.model.EstadoCita
 import co.edu.iub.vetclinic.domain.model.Historial
@@ -61,7 +62,6 @@ import co.edu.iub.vetclinic.ui.components.PrimaryButton
 import co.edu.iub.vetclinic.ui.components.RatingStars
 import co.edu.iub.vetclinic.ui.components.SectionHeader
 import co.edu.iub.vetclinic.ui.components.VetCard
-import co.edu.iub.vetclinic.ui.components.VetTextField
 import co.edu.iub.vetclinic.ui.components.VetTopBar
 import co.edu.iub.vetclinic.ui.theme.VetBackground
 import co.edu.iub.vetclinic.ui.theme.VetBorder
@@ -78,11 +78,17 @@ import co.edu.iub.vetclinic.util.label
 @Composable
 fun CitaDetalleScreen(
     onBack: () -> Unit,
+    onCalificar: (Int) -> Unit,
+    onVerHistorial: (Int) -> Unit,
     viewModel: CitaDetalleViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var mostrarCancelar by remember { mutableStateOf(false) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.cargar()
+    }
 
     LaunchedEffect(state.mensaje) {
         val mensaje = state.mensaje
@@ -116,7 +122,8 @@ fun CitaDetalleScreen(
                 state = state,
                 modifier = Modifier.padding(innerPadding),
                 onCancelarClick = { mostrarCancelar = true },
-                onCalificar = viewModel::calificar
+                onCalificarClick = onCalificar,
+                onVerHistorial = onVerHistorial
             )
         }
     }
@@ -152,7 +159,8 @@ private fun CitaDetalleContenido(
     state: CitaDetalleUiState,
     modifier: Modifier = Modifier,
     onCancelarClick: () -> Unit,
-    onCalificar: (Int, String) -> Unit
+    onCalificarClick: (Int) -> Unit,
+    onVerHistorial: (Int) -> Unit
 ) {
     val cita = state.cita ?: return
     Column(
@@ -223,7 +231,11 @@ private fun CitaDetalleContenido(
 
         if (cita.estado == EstadoCita.ATENDIDA) {
             Spacer(Modifier.height(22.dp))
-            SectionHeader("Historial de esta cita")
+            SectionHeader(
+                title = "Historial de esta cita",
+                actionText = "Ver todo",
+                onAction = { onVerHistorial(cita.idMascota) }
+            )
             Spacer(Modifier.height(10.dp))
             if (state.historial.isEmpty()) {
                 VetCard(modifier = Modifier.fillMaxWidth()) {
@@ -243,13 +255,26 @@ private fun CitaDetalleContenido(
             }
 
             Spacer(Modifier.height(22.dp))
-            SectionHeader("Califica tu cita")
+            SectionHeader("Calificación")
             Spacer(Modifier.height(10.dp))
-            CalificacionCard(
-                calificacion = state.calificacion,
-                guardando = state.guardandoCalificacion,
-                onCalificar = onCalificar
-            )
+            if (state.calificacion != null) {
+                CalificacionResumen(state.calificacion)
+            } else {
+                VetCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Tu opinión ayuda a mejorar la atención de tu mascota.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = VetText
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        PrimaryButton(
+                            text = "Calificar esta cita",
+                            onClick = { onCalificarClick(cita.idCita) }
+                        )
+                    }
+                }
+            }
         } else {
             Spacer(Modifier.height(18.dp))
             Text(
@@ -347,73 +372,32 @@ private fun HistorialCard(historial: Historial) {
 }
 
 @Composable
-private fun CalificacionCard(
-    calificacion: co.edu.iub.vetclinic.domain.model.Calificacion?,
-    guardando: Boolean,
-    onCalificar: (Int, String) -> Unit
-) {
-    if (calificacion != null) {
-        VetCard(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RatingStars(puntuacion = calificacion.puntuacion)
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        text = "${calificacion.puntuacion}/5",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = VetText,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                if (!calificacion.comentario.isNullOrBlank()) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = calificacion.comentario,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = VetText
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "¡Gracias por calificar tu cita!",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = VetTextMuted
-                )
-            }
-        }
-        return
-    }
-
-    var puntuacion by rememberSaveable { mutableIntStateOf(0) }
-    var comentario by rememberSaveable { mutableStateOf("") }
-
+private fun CalificacionResumen(calificacion: Calificacion) {
     VetCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "¿Cómo fue tu experiencia?",
-                style = MaterialTheme.typography.titleSmall,
-                color = VetText
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RatingStars(puntuacion = calificacion.puntuacion)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = "${calificacion.puntuacion}/5",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = VetText,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            if (!calificacion.comentario.isNullOrBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = calificacion.comentario,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = VetText
+                )
+            }
             Spacer(Modifier.height(8.dp))
-            RatingStars(
-                puntuacion = puntuacion,
-                size = 34,
-                interactive = true,
-                onRatingChange = { puntuacion = it }
-            )
-            Spacer(Modifier.height(12.dp))
-            VetTextField(
-                value = comentario,
-                onValueChange = { comentario = it },
-                label = "Comentario (opcional)",
-                singleLine = false,
-                minLines = 3
-            )
-            Spacer(Modifier.height(12.dp))
-            PrimaryButton(
-                text = "Enviar calificación",
-                onClick = { onCalificar(puntuacion, comentario) },
-                loading = guardando
+            Text(
+                text = "¡Gracias por calificar tu cita!",
+                style = MaterialTheme.typography.bodySmall,
+                color = VetTextMuted
             )
         }
     }

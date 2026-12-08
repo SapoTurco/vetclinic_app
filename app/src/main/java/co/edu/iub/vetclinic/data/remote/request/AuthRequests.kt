@@ -17,3 +17,21 @@ data class RegisterRequestDto(
     val email: String,
     val password: String
 )
+
+data class CambiarPasswordRequestDto(
+    val passwordActual: String,
+    val nuevaPassword: String
+)
+
+data class SolicitarRecuperacionRequestDto(
+    val correo: String
+)
+
+data class RestablecerPasswordRequestDto(
+    val password: String
+)
+
+data class ClienteContactoRequestDto(
+    val telefono: String,
+    val correo: String
+)

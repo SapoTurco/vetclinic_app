@@ -6,6 +6,9 @@ import co.edu.iub.vetclinic.data.mapper.request.toDto
 import co.edu.iub.vetclinic.data.mapper.response.toSession
 import co.edu.iub.vetclinic.data.remote.ApiException
 import co.edu.iub.vetclinic.data.remote.AuthApi
+import co.edu.iub.vetclinic.data.remote.request.CambiarPasswordRequestDto
+import co.edu.iub.vetclinic.data.remote.request.RestablecerPasswordRequestDto
+import co.edu.iub.vetclinic.data.remote.request.SolicitarRecuperacionRequestDto
 import co.edu.iub.vetclinic.data.remote.safeApiCall
 import co.edu.iub.vetclinic.domain.model.RegisterData
 import co.edu.iub.vetclinic.domain.model.Session
@@ -48,4 +51,22 @@ class AuthRepositoryImpl @Inject constructor(
         runCatching { api.logout() }
         sessionManager.clear()
     }
+
+    override suspend fun cambiarPassword(
+        passwordActual: String,
+        nuevaPassword: String
+    ): Result<Unit> = safeApiCall(sessionManager) {
+        api.cambiarPassword(CambiarPasswordRequestDto(passwordActual, nuevaPassword))
+    }
+
+    override suspend fun solicitarRecuperacion(correo: String): Result<String> =
+        safeApiCall(sessionManager) {
+            api.solicitarRecuperacion(SolicitarRecuperacionRequestDto(correo)).mensaje
+                ?: "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
+        }
+
+    override suspend fun restablecerPassword(token: String, password: String): Result<Unit> =
+        safeApiCall(sessionManager) {
+            api.restablecerPassword(token, RestablecerPasswordRequestDto(password))
+        }
 }

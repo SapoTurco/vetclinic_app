@@ -23,5 +23,9 @@ data class MascotaFormUiState(
     val fechaNacimiento: String = "",
     val peso: String = "",
     val observaciones: String = "",
+    val nombreError: String? = null,
+    val especieError: String? = null,
+    val fechaNacimientoError: String? = null,
+    val pesoError: String? = null,
     val guardado: Boolean = false
 )

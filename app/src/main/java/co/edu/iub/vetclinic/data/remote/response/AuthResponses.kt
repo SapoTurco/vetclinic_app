@@ -9,3 +9,7 @@ data class AuthResponseDto(
     val roles: List<String>,
     val modulos: List<String>?
 )
+
+data class MensajeResponseDto(
+    val mensaje: String?
+)

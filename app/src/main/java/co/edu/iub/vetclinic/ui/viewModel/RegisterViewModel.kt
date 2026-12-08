@@ -25,25 +25,71 @@ class RegisterViewModel @Inject constructor(
 
     private val emailRegex = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
-    fun onTipoDocumentoChange(value: TipoDocumento) = _uiState.update { it.copy(tipoDocumento = value, error = null) }
-    fun onNumeroDocumentoChange(value: String) = _uiState.update { it.copy(numeroDocumento = value, error = null) }
-    fun onPrimerNombreChange(value: String) = _uiState.update { it.copy(primerNombre = value, error = null) }
-    fun onSegundoNombreChange(value: String) = _uiState.update { it.copy(segundoNombre = value, error = null) }
-    fun onPrimerApellidoChange(value: String) = _uiState.update { it.copy(primerApellido = value, error = null) }
-    fun onSegundoApellidoChange(value: String) = _uiState.update { it.copy(segundoApellido = value, error = null) }
-    fun onTelefonoChange(value: String) = _uiState.update { it.copy(telefono = value.filter { c -> c.isDigit() }, error = null) }
-    fun onDireccionChange(value: String) = _uiState.update { it.copy(direccion = value, error = null) }
-    fun onEmailChange(value: String) = _uiState.update { it.copy(email = value, error = null) }
-    fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value, error = null) }
-    fun onConfirmPasswordChange(value: String) = _uiState.update { it.copy(confirmPassword = value, error = null) }
+    fun onTipoDocumentoChange(value: TipoDocumento) = _uiState.update {
+        it.copy(tipoDocumento = value, numeroDocumento = "", numeroDocumentoError = null, error = null)
+    }
+    fun onNumeroDocumentoChange(value: String) = _uiState.update { state ->
+        val limpio = if (state.tipoDocumento == TipoDocumento.PASAPORTE) {
+            value.filter { it.isLetterOrDigit() }.take(30)
+        } else {
+            val maximo = if (state.tipoDocumento == TipoDocumento.CC) 10 else 7
+            value.filter { it.isDigit() }.take(maximo)
+        }
+        state.copy(numeroDocumento = limpio, numeroDocumentoError = null, error = null)
+    }
+    fun onPrimerNombreChange(value: String) = _uiState.update {
+        it.copy(primerNombre = value, primerNombreError = null, error = null)
+    }
+    fun onSegundoNombreChange(value: String) = _uiState.update {
+        it.copy(segundoNombre = value, error = null)
+    }
+    fun onPrimerApellidoChange(value: String) = _uiState.update {
+        it.copy(primerApellido = value, primerApellidoError = null, error = null)
+    }
+    fun onSegundoApellidoChange(value: String) = _uiState.update {
+        it.copy(segundoApellido = value, error = null)
+    }
+    fun onTelefonoChange(value: String) = _uiState.update {
+        it.copy(
+            telefono = value.filter { c -> c.isDigit() }.take(15),
+            telefonoError = null,
+            error = null
+        )
+    }
+    fun onDireccionChange(value: String) = _uiState.update {
+        it.copy(direccion = value, error = null)
+    }
+    fun onEmailChange(value: String) = _uiState.update {
+        it.copy(email = value, emailError = null, error = null)
+    }
+    fun onPasswordChange(value: String) = _uiState.update {
+        it.copy(
+            password = value,
+            passwordError = null,
+            confirmPasswordError = null,
+            error = null
+        )
+    }
+    fun onConfirmPasswordChange(value: String) = _uiState.update {
+        it.copy(confirmPassword = value, confirmPasswordError = null, error = null)
+    }
     fun togglePasswordVisibility() = _uiState.update { it.copy(passwordVisible = !it.passwordVisible) }
     fun clearError() = _uiState.update { it.copy(error = null) }
 
     fun registrarse() {
         val state = _uiState.value
-        val error = validar(state)
-        if (error != null) {
-            _uiState.update { it.copy(error = error) }
+        val validado = validar(state)
+        val hayErrores = listOf(
+            validado.numeroDocumentoError,
+            validado.primerNombreError,
+            validado.primerApellidoError,
+            validado.telefonoError,
+            validado.emailError,
+            validado.passwordError,
+            validado.confirmPasswordError
+        ).any { it != null }
+        if (hayErrores) {
+            _uiState.value = validado
             return
         }
         viewModelScope.launch {
@@ -73,22 +119,61 @@ class RegisterViewModel @Inject constructor(
         }
     }
 
-    private fun validar(state: RegisterUiState): String? {
-        if (state.numeroDocumento.isBlank()) return "Ingresa el número de documento."
-        val documentoValido = when (state.tipoDocumento) {
-            TipoDocumento.CC -> state.numeroDocumento.matches(Regex("[0-9]{1,10}"))
-            TipoDocumento.CE -> state.numeroDocumento.matches(Regex("[0-9]{1,7}"))
-            TipoDocumento.PASAPORTE -> state.numeroDocumento.matches(Regex("[a-zA-Z0-9]{1,30}"))
+    private fun validar(state: RegisterUiState): RegisterUiState {
+        val documento = state.numeroDocumento.trim()
+        val documentoError = when {
+            documento.isBlank() -> "Ingresa el número de documento."
+            state.tipoDocumento == TipoDocumento.CC &&
+                !documento.matches(Regex("[0-9]{1,10}")) ->
+                "La cédula debe tener entre 1 y 10 dígitos."
+            state.tipoDocumento == TipoDocumento.CE &&
+                !documento.matches(Regex("[0-9]{1,7}")) ->
+                "La cédula de extranjería debe tener entre 1 y 7 dígitos."
+            state.tipoDocumento == TipoDocumento.PASAPORTE &&
+                !documento.matches(Regex("[a-zA-Z0-9]{1,30}")) ->
+                "El pasaporte debe tener entre 1 y 30 caracteres alfanuméricos."
+            else -> null
         }
-        if (!documentoValido) return "El número de documento no corresponde al tipo seleccionado."
-        if (state.primerNombre.isBlank()) return "Ingresa tu primer nombre."
-        if (state.primerApellido.isBlank()) return "Ingresa tu primer apellido."
-        if (!state.telefono.matches(Regex("[0-9]{7,15}"))) {
-            return "El teléfono debe tener entre 7 y 15 dígitos."
+        val telefono = state.telefono.trim()
+        val telefonoError = when {
+            telefono.isBlank() -> "Ingresa tu teléfono."
+            !telefono.matches(Regex("[0-9]{7,15}")) ->
+                "El teléfono debe tener entre 7 y 15 dígitos."
+            else -> null
         }
-        if (!state.email.trim().matches(emailRegex)) return "Ingresa un correo electrónico válido."
-        if (state.password.length < 8) return "La contraseña debe tener mínimo 8 caracteres."
-        if (state.password != state.confirmPassword) return "Las contraseñas no coinciden."
-        return null
+        val email = state.email.trim()
+        val emailError = when {
+            email.isBlank() -> "Ingresa tu correo electrónico."
+            !email.matches(emailRegex) -> "Ingresa un correo electrónico válido."
+            else -> null
+        }
+        val passwordError = when {
+            state.password.isBlank() -> "Ingresa una contraseña."
+            state.password.length < 8 -> "La contraseña debe tener mínimo 8 caracteres."
+            else -> null
+        }
+        val confirmPasswordError = when {
+            state.confirmPassword.isBlank() -> "Confirma tu contraseña."
+            state.password != state.confirmPassword -> "Las contraseñas no coinciden."
+            else -> null
+        }
+        return state.copy(
+            numeroDocumentoError = documentoError,
+            primerNombreError = if (state.primerNombre.isBlank()) {
+                "Ingresa tu primer nombre."
+            } else {
+                null
+            },
+            primerApellidoError = if (state.primerApellido.isBlank()) {
+                "Ingresa tu primer apellido."
+            } else {
+                null
+            },
+            telefonoError = telefonoError,
+            emailError = emailError,
+            passwordError = passwordError,
+            confirmPasswordError = confirmPasswordError,
+            error = null
+        )
     }
 }

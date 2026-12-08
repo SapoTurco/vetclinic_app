@@ -10,6 +10,8 @@ import co.edu.iub.vetclinic.domain.repository.MascotaRepository
 import co.edu.iub.vetclinic.domain.repository.PagoRepository
 import co.edu.iub.vetclinic.domain.repository.ServicioRepository
 import co.edu.iub.vetclinic.domain.usecase.CancelarCitaUseCase
+import co.edu.iub.vetclinic.domain.usecase.ActualizarContactoUseCase
+import co.edu.iub.vetclinic.domain.usecase.CambiarPasswordUseCase
 import co.edu.iub.vetclinic.domain.usecase.CrearCheckoutUseCase
 import co.edu.iub.vetclinic.domain.usecase.CrearCitaUseCase
 import co.edu.iub.vetclinic.domain.usecase.GetCalificacionesUseCase
@@ -28,7 +30,9 @@ import co.edu.iub.vetclinic.domain.usecase.LogoutUseCase
 import co.edu.iub.vetclinic.domain.usecase.ObserveSessionUseCase
 import co.edu.iub.vetclinic.domain.usecase.RegisterUseCase
 import co.edu.iub.vetclinic.domain.usecase.RegistrarCalificacionUseCase
+import co.edu.iub.vetclinic.domain.usecase.RestablecerPasswordUseCase
 import co.edu.iub.vetclinic.domain.usecase.SaveMascotaUseCase
+import co.edu.iub.vetclinic.domain.usecase.SolicitarRecuperacionUseCase
 import co.edu.iub.vetclinic.domain.usecase.VerificarPagoUseCase
 import dagger.Module
 import dagger.Provides
@@ -42,7 +46,11 @@ object UseCaseModule {
     @Provides fun provideRegisterUseCase(repository: AuthRepository) = RegisterUseCase(repository)
     @Provides fun provideLogoutUseCase(repository: AuthRepository) = LogoutUseCase(repository)
     @Provides fun provideObserveSessionUseCase(repository: AuthRepository) = ObserveSessionUseCase(repository)
+    @Provides fun provideCambiarPasswordUseCase(repository: AuthRepository) = CambiarPasswordUseCase(repository)
+    @Provides fun provideSolicitarRecuperacionUseCase(repository: AuthRepository) = SolicitarRecuperacionUseCase(repository)
+    @Provides fun provideRestablecerPasswordUseCase(repository: AuthRepository) = RestablecerPasswordUseCase(repository)
     @Provides fun provideGetMiPerfilUseCase(repository: ClienteRepository) = GetMiPerfilUseCase(repository)
+    @Provides fun provideActualizarContactoUseCase(repository: ClienteRepository) = ActualizarContactoUseCase(repository)
     @Provides fun provideGetMisMascotasUseCase(repository: MascotaRepository) = GetMisMascotasUseCase(repository)
     @Provides fun provideGetMascotaUseCase(repository: MascotaRepository) = GetMascotaUseCase(repository)
     @Provides fun provideSaveMascotaUseCase(repository: MascotaRepository) = SaveMascotaUseCase(repository)

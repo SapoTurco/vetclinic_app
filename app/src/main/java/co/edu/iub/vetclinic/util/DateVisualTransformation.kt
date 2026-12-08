@@ -5,12 +5,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 
-/**
- * Muestra los dígitos de una fecha (ddmmaaaa) con el formato dd/mm/aaaa.
- *
- * El texto original del campo permanece solo con dígitos, por lo que el cursor
- * y la edición no se ven afectados al insertar los separadores.
- */
+/** Muestra la fecha ddmmaaaa como dd/mm/aaaa sin cambiar el texto del campo. */
 class DateVisualTransformation : VisualTransformation {
 
     override fun filter(text: AnnotatedString): TransformedText {

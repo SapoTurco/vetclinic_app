@@ -8,5 +8,12 @@ data class PerfilUiState(
     val error: String? = null,
     val cliente: Cliente? = null,
     val session: Session? = null,
-    val cerrando: Boolean = false
+    val cerrando: Boolean = false,
+    val editando: Boolean = false,
+    val telefono: String = "",
+    val correoContacto: String = "",
+    val telefonoError: String? = null,
+    val correoError: String? = null,
+    val guardando: Boolean = false,
+    val mensaje: String? = null
 )

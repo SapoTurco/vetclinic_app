@@ -9,6 +9,7 @@ import co.edu.iub.vetclinic.domain.model.Cliente
 import co.edu.iub.vetclinic.domain.model.EstadoCita
 import co.edu.iub.vetclinic.domain.model.EstadoFactura
 import co.edu.iub.vetclinic.domain.model.Factura
+import co.edu.iub.vetclinic.domain.model.HorarioClinica
 import co.edu.iub.vetclinic.domain.model.Mascota
 import co.edu.iub.vetclinic.domain.usecase.GetMiPerfilUseCase
 import co.edu.iub.vetclinic.domain.usecase.GetMisCitasUseCase
@@ -55,7 +56,7 @@ class HomeViewModel @Inject constructor(
                 val mascotas: List<Mascota> = mascotasDeferred.await().getOrDefault(emptyList())
                 val facturas: List<Factura> = facturasDeferred.await().getOrDefault(emptyList())
 
-                val hoy = LocalDate.now()
+                val hoy = HorarioClinica.hoy()
                 val proxima = citas
                     .filter {
                         (it.estado == EstadoCita.PENDIENTE || it.estado == EstadoCita.CONFIRMADA) &&

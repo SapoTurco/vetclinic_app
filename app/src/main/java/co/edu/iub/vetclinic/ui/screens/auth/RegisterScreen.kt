@@ -129,7 +129,9 @@ fun RegisterScreen(
                     } else {
                         KeyboardType.Number
                     }
-                )
+                ),
+                isError = state.numeroDocumentoError != null,
+                supportingText = state.numeroDocumentoError
             )
 
             Spacer(Modifier.height(22.dp))
@@ -139,7 +141,9 @@ fun RegisterScreen(
                 value = state.primerNombre,
                 onValueChange = viewModel::onPrimerNombreChange,
                 label = "Primer nombre",
-                leadingIcon = Icons.Filled.Person
+                leadingIcon = Icons.Filled.Person,
+                isError = state.primerNombreError != null,
+                supportingText = state.primerNombreError
             )
             Spacer(Modifier.height(12.dp))
             VetTextField(
@@ -151,7 +155,9 @@ fun RegisterScreen(
             VetTextField(
                 value = state.primerApellido,
                 onValueChange = viewModel::onPrimerApellidoChange,
-                label = "Primer apellido"
+                label = "Primer apellido",
+                isError = state.primerApellidoError != null,
+                supportingText = state.primerApellidoError
             )
             Spacer(Modifier.height(12.dp))
             VetTextField(
@@ -168,7 +174,9 @@ fun RegisterScreen(
                 onValueChange = viewModel::onTelefonoChange,
                 label = "Teléfono",
                 leadingIcon = Icons.Filled.Phone,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                isError = state.telefonoError != null,
+                supportingText = state.telefonoError
             )
             Spacer(Modifier.height(12.dp))
             VetTextField(
@@ -176,7 +184,9 @@ fun RegisterScreen(
                 onValueChange = viewModel::onEmailChange,
                 label = "Correo electrónico",
                 leadingIcon = Icons.Filled.Email,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                isError = state.emailError != null,
+                supportingText = state.emailError
             )
             Spacer(Modifier.height(12.dp))
             VetTextField(
@@ -200,7 +210,8 @@ fun RegisterScreen(
                     PasswordVisualTransformation()
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                supportingText = "Mínimo 8 caracteres.",
+                isError = state.passwordError != null,
+                supportingText = state.passwordError ?: "Mínimo 8 caracteres.",
                 trailingIcon = {
                     IconButton(onClick = viewModel::togglePasswordVisibility) {
                         Icon(
@@ -226,7 +237,9 @@ fun RegisterScreen(
                 } else {
                     PasswordVisualTransformation()
                 },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                isError = state.confirmPasswordError != null,
+                supportingText = state.confirmPasswordError
             )
 
             if (state.error != null) {

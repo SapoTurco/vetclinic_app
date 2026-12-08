@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -280,6 +281,45 @@ fun ErrorBanner(message: String, modifier: Modifier = Modifier) {
                 color = VetText
             )
         }
+    }
+}
+
+@Composable
+fun SuccessBanner(message: String, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = VetSuccessSoft
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = VetSuccess,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = VetText
+            )
+        }
+    }
+}
+
+@Composable
+fun FieldError(message: String?, modifier: Modifier = Modifier) {
+    if (!message.isNullOrBlank()) {
+        Text(
+            text = message,
+            modifier = modifier.padding(start = 4.dp, top = 6.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = VetError
+        )
     }
 }
 
