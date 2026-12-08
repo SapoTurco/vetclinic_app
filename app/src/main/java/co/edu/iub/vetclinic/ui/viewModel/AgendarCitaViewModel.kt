@@ -206,7 +206,7 @@ class AgendarCitaViewModel @Inject constructor(
                         slot.isBefore(finOcupado) && slotFin.isAfter(inicioOcupado)
                     }
                     if (enHorarioFuturo && libre) add(slot)
-                    slot = slot.plusMinutes(30)
+                    slot = slot.plusMinutes(duracion)
                 }
             }
 
