@@ -36,7 +36,6 @@ import co.edu.iub.vetclinic.ui.viewModel.RecuperarPasswordViewModel
 @Composable
 fun RecuperarPasswordScreen(
     onBack: () -> Unit,
-    onTengoCodigo: () -> Unit,
     viewModel: RecuperarPasswordViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,12 +71,10 @@ fun RecuperarPasswordScreen(
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = "Abre el enlace del correo desde tu celular: si tienes la app instalada, se abrirá directamente. También puedes pegar el código aquí.",
+                    text = "Abre el enlace del correo desde tu celular. Si tienes la app instalada, se abrirá directamente en la pantalla para crear la nueva contraseña.",
                     style = MaterialTheme.typography.bodySmall,
                     color = VetTextMuted
                 )
-                Spacer(Modifier.height(20.dp))
-                PrimaryButton(text = "Ya tengo el código", onClick = onTengoCodigo)
             } else {
                 VetTextField(
                     value = state.correo,

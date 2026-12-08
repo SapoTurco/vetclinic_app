@@ -150,8 +150,7 @@ fun AppNavigation(
 
             composable(Routes.RECUPERAR_PASSWORD) {
                 RecuperarPasswordScreen(
-                    onBack = { navController.popBackStack() },
-                    onTengoCodigo = { navController.navigate(Routes.restablecerPassword()) }
+                    onBack = { navController.popBackStack() }
                 )
             }
 

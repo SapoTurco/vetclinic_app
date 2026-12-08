@@ -75,7 +75,11 @@ fun RestablecerPasswordScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Pega el código o el enlace completo que recibiste por correo. Debe tener al menos 8 caracteres.",
+                    text = if (state.token.isBlank()) {
+                        "Pega el código o el enlace completo que recibiste por correo. Debe tener al menos 8 caracteres."
+                    } else {
+                        "Código cargado desde el correo. Elige una nueva contraseña de al menos 8 caracteres."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = VetTextMuted
                 )
