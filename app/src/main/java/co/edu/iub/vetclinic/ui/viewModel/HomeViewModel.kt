@@ -5,7 +5,6 @@ import co.edu.iub.vetclinic.ui.state.HomeUiState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.edu.iub.vetclinic.domain.model.Cita
-import co.edu.iub.vetclinic.domain.model.Cliente
 import co.edu.iub.vetclinic.domain.model.EstadoCita
 import co.edu.iub.vetclinic.domain.model.EstadoFactura
 import co.edu.iub.vetclinic.domain.model.Factura

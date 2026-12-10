@@ -4,7 +4,6 @@ import co.edu.iub.vetclinic.ui.state.SessionState
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.edu.iub.vetclinic.domain.model.Session
 import co.edu.iub.vetclinic.domain.usecase.ObserveSessionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted

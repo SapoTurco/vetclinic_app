@@ -64,7 +64,6 @@ import co.edu.iub.vetclinic.ui.components.SectionHeader
 import co.edu.iub.vetclinic.ui.components.VetCard
 import co.edu.iub.vetclinic.ui.components.VetTopBar
 import co.edu.iub.vetclinic.ui.theme.VetBackground
-import co.edu.iub.vetclinic.ui.theme.VetBorder
 import co.edu.iub.vetclinic.ui.theme.VetError
 import co.edu.iub.vetclinic.ui.theme.VetPrimary
 import co.edu.iub.vetclinic.ui.theme.VetPrimarySoft

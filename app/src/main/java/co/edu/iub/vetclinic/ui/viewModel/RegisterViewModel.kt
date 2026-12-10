@@ -73,7 +73,6 @@ class RegisterViewModel @Inject constructor(
         it.copy(confirmPassword = value, confirmPasswordError = null, error = null)
     }
     fun togglePasswordVisibility() = _uiState.update { it.copy(passwordVisible = !it.passwordVisible) }
-    fun clearError() = _uiState.update { it.copy(error = null) }
 
     fun registrarse() {
         val state = _uiState.value

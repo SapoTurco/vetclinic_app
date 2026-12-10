@@ -33,10 +33,6 @@ class LoginViewModel @Inject constructor(
         _uiState.update { it.copy(passwordVisible = !it.passwordVisible) }
     }
 
-    fun clearError() {
-        _uiState.update { it.copy(error = null) }
-    }
-
     fun iniciarSesion() {
         val state = _uiState.value
         val correo = state.correo.trim()

@@ -62,7 +62,6 @@ import co.edu.iub.vetclinic.ui.components.VetCard
 import co.edu.iub.vetclinic.ui.theme.VetBackground
 import co.edu.iub.vetclinic.ui.theme.VetPrimary
 import co.edu.iub.vetclinic.ui.theme.VetPrimarySoft
-import co.edu.iub.vetclinic.ui.theme.VetSurface
 import co.edu.iub.vetclinic.ui.theme.VetText
 import co.edu.iub.vetclinic.ui.theme.VetTextMuted
 import co.edu.iub.vetclinic.ui.theme.VetWarningSoft

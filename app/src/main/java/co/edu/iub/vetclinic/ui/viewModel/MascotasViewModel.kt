@@ -4,7 +4,6 @@ import co.edu.iub.vetclinic.ui.state.MascotasUiState
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.edu.iub.vetclinic.domain.model.Mascota
 import co.edu.iub.vetclinic.domain.usecase.GetMisMascotasUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

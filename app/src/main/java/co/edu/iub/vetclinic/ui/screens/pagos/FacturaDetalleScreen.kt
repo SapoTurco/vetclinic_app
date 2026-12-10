@@ -2,7 +2,6 @@ package co.edu.iub.vetclinic.ui.screens.pagos
 
 import co.edu.iub.vetclinic.ui.viewModel.FacturaDetalleViewModel
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer

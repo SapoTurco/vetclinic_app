@@ -4,7 +4,6 @@ import co.edu.iub.vetclinic.ui.state.WompiUiState
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.edu.iub.vetclinic.domain.model.WompiVerificacion
 import co.edu.iub.vetclinic.domain.usecase.VerificarPagoUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

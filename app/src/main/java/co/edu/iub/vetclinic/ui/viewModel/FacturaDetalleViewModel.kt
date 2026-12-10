@@ -5,8 +5,6 @@ import co.edu.iub.vetclinic.ui.state.FacturaDetalleUiState
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.edu.iub.vetclinic.domain.model.Factura
-import co.edu.iub.vetclinic.domain.model.WompiCheckout
 import co.edu.iub.vetclinic.domain.usecase.CrearCheckoutUseCase
 import co.edu.iub.vetclinic.domain.usecase.GetFacturaUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -70,9 +68,5 @@ class FacturaDetalleViewModel @Inject constructor(
 
     fun consumirCheckout() {
         _uiState.update { it.copy(checkout = null) }
-    }
-
-    fun consumirErrorPago() {
-        _uiState.update { it.copy(errorPago = null) }
     }
 }

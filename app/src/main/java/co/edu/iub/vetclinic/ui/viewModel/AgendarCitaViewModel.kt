@@ -6,8 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.edu.iub.vetclinic.domain.model.EstadoCita
 import co.edu.iub.vetclinic.domain.model.HorarioClinica
-import co.edu.iub.vetclinic.domain.model.Mascota
-import co.edu.iub.vetclinic.domain.model.Servicio
 import co.edu.iub.vetclinic.domain.model.TipoServicio
 import co.edu.iub.vetclinic.domain.repository.CitaData
 import co.edu.iub.vetclinic.domain.usecase.CrearCitaUseCase

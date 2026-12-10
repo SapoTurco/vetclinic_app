@@ -6,7 +6,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.edu.iub.vetclinic.domain.model.Calificacion
-import co.edu.iub.vetclinic.domain.model.Cita
 import co.edu.iub.vetclinic.domain.model.EstadoCita
 import co.edu.iub.vetclinic.domain.model.Historial
 import co.edu.iub.vetclinic.domain.usecase.CancelarCitaUseCase

@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

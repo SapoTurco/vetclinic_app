@@ -4,7 +4,6 @@ import co.edu.iub.vetclinic.ui.state.CitasUiState
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.edu.iub.vetclinic.domain.model.Cita
 import co.edu.iub.vetclinic.domain.model.EstadoCita
 import co.edu.iub.vetclinic.domain.model.HorarioClinica
 import co.edu.iub.vetclinic.domain.usecase.GetMisCitasUseCase
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel

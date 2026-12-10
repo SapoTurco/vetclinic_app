@@ -25,7 +25,4 @@ data class Cita(
 ) {
     val puedeCancelar: Boolean
         get() = estado == EstadoCita.PENDIENTE || estado == EstadoCita.CONFIRMADA
-
-    val esPasada: Boolean
-        get() = fecha?.isBefore(HorarioClinica.hoy()) == true
 }

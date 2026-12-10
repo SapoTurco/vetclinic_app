@@ -27,7 +27,6 @@ private fun String.capitalizeEs(): String =
 fun LocalDate.formatShort(): String = format(dateShort).capitalizeEs()
 fun LocalDate.formatFull(): String = format(dateFull).capitalizeEs()
 fun LocalDate.formatNumeric(): String = format(dateNumeric)
-fun LocalDate.formatDayNumber(): String = dayOfMonth.toString()
 fun LocalDate.formatMonthShort(): String = format(DateTimeFormatter.ofPattern("MMM", localeCo))
     .replace(".", "").capitalizeEs()
 fun YearMonth.formatMonthYear(): String = format(monthYear).capitalizeEs()

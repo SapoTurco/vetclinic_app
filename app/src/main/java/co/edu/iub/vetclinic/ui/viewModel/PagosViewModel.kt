@@ -4,8 +4,6 @@ import co.edu.iub.vetclinic.ui.state.PagosUiState
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import co.edu.iub.vetclinic.domain.model.EstadoFactura
-import co.edu.iub.vetclinic.domain.model.Factura
 import co.edu.iub.vetclinic.domain.usecase.GetMisFacturasUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,8 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
-import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
