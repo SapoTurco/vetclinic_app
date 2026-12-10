@@ -1,6 +1,7 @@
 package co.edu.iub.vetclinic.ui.viewModel
 
 import co.edu.iub.vetclinic.ui.state.RegisterUiState
+import co.edu.iub.vetclinic.util.esCorreoValido
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,8 +23,6 @@ class RegisterViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
-
-    private val emailRegex = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
     fun onTipoDocumentoChange(value: TipoDocumento) = _uiState.update {
         it.copy(tipoDocumento = value, numeroDocumento = "", numeroDocumentoError = null, error = null)
@@ -144,7 +143,7 @@ class RegisterViewModel @Inject constructor(
         val email = state.email.trim()
         val emailError = when {
             email.isBlank() -> "Ingresa tu correo electrónico."
-            !email.matches(emailRegex) -> "Ingresa un correo electrónico válido."
+            !esCorreoValido(email) -> "Ingresa un correo electrónico válido."
             else -> null
         }
         val passwordError = when {

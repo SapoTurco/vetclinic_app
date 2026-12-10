@@ -1,6 +1,7 @@
 package co.edu.iub.vetclinic.ui.viewModel
 
 import co.edu.iub.vetclinic.ui.state.PerfilUiState
+import co.edu.iub.vetclinic.util.esCorreoValido
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,8 +27,6 @@ class PerfilViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(PerfilUiState())
     val uiState: StateFlow<PerfilUiState> = _uiState.asStateFlow()
-
-    private val emailRegex = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
     init {
         viewModelScope.launch {
@@ -106,7 +105,7 @@ class PerfilViewModel @Inject constructor(
             else -> null
         }
         val correo = state.correoContacto.trim()
-        val correoError = if (correo.isNotBlank() && !correo.matches(emailRegex)) {
+        val correoError = if (correo.isNotBlank() && !esCorreoValido(correo)) {
             "Ingresa un correo electrónico válido."
         } else {
             null
