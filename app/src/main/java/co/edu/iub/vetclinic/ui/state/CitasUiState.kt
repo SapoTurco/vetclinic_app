@@ -17,12 +17,12 @@ data class CitasUiState(
     val loading: Boolean = true,
     val error: String? = null,
     val citas: List<Cita> = emptyList(),
-    val filtro: EstadoCita? = null
+    val filtro: EstadoCita? = null,
+    val hoy: LocalDate = HorarioClinica.hoy()
 ) {
     val visibles: List<Cita>
         get() {
             val base = if (filtro == null) citas else citas.filter { it.estado == filtro }
-            val hoy = HorarioClinica.hoy()
             val futuras = base.filter { (it.fecha ?: LocalDate.MIN) >= hoy }
                 .sortedWith(compareBy<Cita> { it.fecha ?: LocalDate.MAX }.thenBy { it.hora })
             val pasadas = base.filter { (it.fecha ?: LocalDate.MIN) < hoy }

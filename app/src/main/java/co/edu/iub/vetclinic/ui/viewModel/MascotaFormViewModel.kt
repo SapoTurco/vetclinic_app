@@ -214,7 +214,6 @@ class MascotaFormViewModel @Inject constructor(
     private fun parseFecha(value: String): LocalDate? {
         val limpia = value.trim()
         return runCatching { LocalDate.parse(limpia) }
-            .recoverCatching { LocalDate.parse(limpia, DateTimeFormatter.ofPattern("dd/MM/yyyy")) }
             .recoverCatching { LocalDate.parse(limpia, DateTimeFormatter.ofPattern("ddMMyyyy")) }
             .getOrNull()
     }
