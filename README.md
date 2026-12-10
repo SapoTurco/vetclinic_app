@@ -63,7 +63,7 @@ La jornada se calcula en `HorarioClinica` usando la zona `America/Bogota`, igual
 - Lunes a sábado: 7:00 a 18:00.
 - Domingos y festivos colombianos: 7:00 a 13:00.
 
-Los festivos incluyen los fijos, los trasladados al lunes y los de Semana Santa. La pantalla de agendamiento muestra el horario del día seleccionado y genera intervalos de 30 minutos que terminen dentro de la jornada. Una cita ocupa su duración según el tipo de servicio; no se ofrecen horarios de citas canceladas o ya atendidas.
+Los festivos incluyen los fijos, los trasladados al lunes y los de Semana Santa. La pantalla de agendamiento muestra el horario del día seleccionado y ofrece horarios separados por la duración del servicio: 30 minutos para consulta, 60 para estética y 120 para otro servicio. Cada horario debe terminar dentro de la jornada, y una cita ocupa su duración completa; no se ofrecen horarios de citas canceladas o ya atendidas.
 
 ### Historial médico
 

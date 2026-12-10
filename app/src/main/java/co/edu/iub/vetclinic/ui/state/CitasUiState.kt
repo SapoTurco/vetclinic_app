@@ -8,6 +8,7 @@ import co.edu.iub.vetclinic.domain.model.HorarioClinica
 import co.edu.iub.vetclinic.domain.model.Mascota
 import co.edu.iub.vetclinic.domain.model.Servicio
 import co.edu.iub.vetclinic.domain.model.TipoServicio
+import co.edu.iub.vetclinic.util.formatTime
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -56,7 +57,34 @@ data class AgendarCitaUiState(
     val errorServicio: String? = null,
     val errorHorario: String? = null,
     val errorMotivo: String? = null
-)
+) {
+    val serviciosDelTipo: List<Servicio>
+        get() = servicios.filter { it.tipoServicio == tipoServicio }
+
+    val servicioSeleccionado: Servicio?
+        get() = servicios.firstOrNull { it.idServicio == idServicio }
+
+    val duracionServicio: Int
+        get() = servicioSeleccionado?.duracionMinutos ?: 0
+
+    val horaFinUltimoHorario: LocalTime?
+        get() = slots.lastOrNull()?.plusMinutes(duracionServicio.toLong())
+
+    val horaFinSeleccionada: LocalTime?
+        get() = slotSeleccionado?.plusMinutes(duracionServicio.toLong())
+
+    val textoJornada: String
+        get() = buildString {
+            if (diaFestivo) append("Festivo · ")
+            append("Atención de ")
+            append(horarioApertura.formatTime())
+            append(" a ")
+            append(horarioCierre.formatTime())
+        }
+
+    val puedeConfirmar: Boolean
+        get() = idMascota != null && idServicio != null && slotSeleccionado != null
+}
 
 data class CitaDetalleUiState(
     val loading: Boolean = true,

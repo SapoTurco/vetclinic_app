@@ -186,10 +186,11 @@ class AgendarCitaViewModel @Inject constructor(
                 .filter {
                     it.estado != EstadoCita.CANCELADA &&
                         it.estado != EstadoCita.ATENDIDA &&
-                        it.tipoServicio == servicio.tipoServicio &&
-                        it.hora != null
+                        it.tipoServicio == servicio.tipoServicio
                 }
-                .map { it.hora!! to it.duracionMinutos }
+                .mapNotNull { cita ->
+                    cita.hora?.let { hora -> hora to cita.duracionMinutos }
+                }
 
             val jornada = HorarioClinica.jornada(state.fecha)
             val duracion = servicio.duracionMinutos.toLong()

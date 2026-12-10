@@ -53,7 +53,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import co.edu.iub.vetclinic.domain.model.Mascota
 import co.edu.iub.vetclinic.domain.model.Servicio
 import co.edu.iub.vetclinic.domain.model.TipoServicio
 import co.edu.iub.vetclinic.ui.components.EmptyState
@@ -81,6 +80,8 @@ import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.YearMonth
 
+private val EspacioTeclado = 180.dp
+
 @Composable
 fun AgendarCitaScreen(
     onBack: () -> Unit,
@@ -97,10 +98,10 @@ fun AgendarCitaScreen(
 
     LaunchedEffect(motivoFocused) {
         if (motivoFocused) {
-            delay(350)
-            motivoRequester.bringIntoView()
-            delay(350)
-            motivoRequester.bringIntoView()
+            repeat(2) {
+                delay(300)
+                motivoRequester.bringIntoView()
+            }
         }
     }
 
@@ -140,8 +141,8 @@ fun AgendarCitaScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
-                if (state.error != null) {
-                    ErrorBanner(state.error!!)
+                state.error?.let { mensaje ->
+                    ErrorBanner(mensaje)
                     Spacer(Modifier.height(12.dp))
                 }
 
@@ -209,9 +210,7 @@ fun AgendarCitaScreen(
                         color = VetTextMuted
                     )
                 } else {
-                    val serviciosDelTipo = state.servicios.filter {
-                        it.tipoServicio == state.tipoServicio
-                    }
+                    val serviciosDelTipo = state.serviciosDelTipo
                     Spacer(Modifier.height(22.dp))
                     SectionHeader("Servicio")
                     Spacer(Modifier.height(8.dp))
@@ -253,13 +252,7 @@ fun AgendarCitaScreen(
                     SectionHeader("Horario disponible")
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = buildString {
-                            if (state.diaFestivo) append("Festivo · ")
-                            append("Atención de ")
-                            append(state.horarioApertura.formatTime())
-                            append(" a ")
-                            append(state.horarioCierre.formatTime())
-                        },
+                        text = state.textoJornada,
                         style = MaterialTheme.typography.bodySmall,
                         color = VetTextMuted
                     )
@@ -313,13 +306,9 @@ fun AgendarCitaScreen(
                     }
                     FieldError(state.errorHorario)
 
-                    val servicioSeleccionado = state.servicios
-                        .firstOrNull { it.idServicio == state.idServicio }
                     val ultimaHora = state.slots.lastOrNull()
-                    if (servicioSeleccionado != null && ultimaHora != null) {
-                        val finUltima = ultimaHora.plusMinutes(
-                            servicioSeleccionado.duracionMinutos.toLong()
-                        )
+                    val finUltima = state.horaFinUltimoHorario
+                    if (ultimaHora != null && finUltima != null) {
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = "Última cita disponible: " +
@@ -329,10 +318,8 @@ fun AgendarCitaScreen(
                         )
                     }
                     val slotSeleccionado = state.slotSeleccionado
-                    if (servicioSeleccionado != null && slotSeleccionado != null) {
-                        val finSeleccionada = slotSeleccionado.plusMinutes(
-                            servicioSeleccionado.duracionMinutos.toLong()
-                        )
+                    val finSeleccionada = state.horaFinSeleccionada
+                    if (slotSeleccionado != null && finSeleccionada != null) {
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = "La cita terminará aproximadamente a las " +
@@ -343,22 +330,20 @@ fun AgendarCitaScreen(
                     }
 
                     Spacer(Modifier.height(22.dp))
-                    Box(
+                    Column(
                         modifier = Modifier
                             .bringIntoViewRequester(motivoRequester)
-                            .padding(bottom = if (tecladoVisible) 180.dp else 0.dp)
+                            .padding(bottom = if (tecladoVisible) EspacioTeclado else 0.dp)
                     ) {
-                        Column {
-                            VetTextField(
-                                value = state.motivo,
-                                onValueChange = viewModel::onMotivoChange,
-                                label = "Motivo de la cita *",
-                                singleLine = false,
-                                minLines = 2,
-                                interactionSource = motivoInteraction
-                            )
-                            FieldError(state.errorMotivo)
-                        }
+                        VetTextField(
+                            value = state.motivo,
+                            onValueChange = viewModel::onMotivoChange,
+                            label = "Motivo de la cita *",
+                            singleLine = false,
+                            minLines = 2,
+                            interactionSource = motivoInteraction
+                        )
+                        FieldError(state.errorMotivo)
                     }
 
                     Spacer(Modifier.height(22.dp))
@@ -366,9 +351,7 @@ fun AgendarCitaScreen(
                         text = "Confirmar cita",
                         onClick = viewModel::crear,
                         loading = state.creando,
-                        enabled = state.idMascota != null &&
-                            state.idServicio != null &&
-                            state.slotSeleccionado != null
+                        enabled = state.puedeConfirmar
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
