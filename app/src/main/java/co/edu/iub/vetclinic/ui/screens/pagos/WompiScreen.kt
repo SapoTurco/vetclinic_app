@@ -136,7 +136,7 @@ fun WompiScreen(
                     }
                 }
 
-                if (state.error != null) {
+                state.error?.let { mensaje ->
                     Surface(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -145,7 +145,7 @@ fun WompiScreen(
                         shadowElevation = 10.dp
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            ErrorBanner(state.error!!)
+                            ErrorBanner(mensaje)
                             Spacer(Modifier.height(10.dp))
                             SecondaryButton(
                                 text = "Reintentar verificación",

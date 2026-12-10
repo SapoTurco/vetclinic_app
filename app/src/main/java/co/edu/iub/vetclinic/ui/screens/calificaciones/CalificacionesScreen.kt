@@ -69,7 +69,7 @@ fun CalificacionesScreen(
                     .padding(innerPadding)
                     .padding(16.dp)
             ) {
-                ErrorBanner(state.error!!)
+                state.error?.let { ErrorBanner(it) }
                 Spacer(Modifier.height(10.dp))
                 TextButton(onClick = viewModel::cargar) {
                     Text("Reintentar", color = VetPrimary, fontWeight = FontWeight.SemiBold)
@@ -95,9 +95,9 @@ fun CalificacionesScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (state.error != null) {
+                state.error?.let { mensaje ->
                     item {
-                        ErrorBanner(state.error!!)
+                        ErrorBanner(mensaje)
                     }
                 }
                 item {

@@ -91,7 +91,7 @@ fun MascotasScreen(
                     .padding(innerPadding)
                     .padding(16.dp)
             ) {
-                ErrorBanner(state.error!!)
+                state.error?.let { ErrorBanner(it) }
             }
             state.mascotas.isEmpty() -> Column(
                 modifier = Modifier

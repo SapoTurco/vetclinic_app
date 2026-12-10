@@ -128,9 +128,9 @@ fun CambiarPasswordScreen(
                     supportingText = state.confirmPasswordError
                 )
 
-                if (state.error != null) {
+                state.error?.let { mensaje ->
                     Spacer(Modifier.height(12.dp))
-                    ErrorBanner(state.error!!)
+                    ErrorBanner(mensaje)
                 }
 
                 Spacer(Modifier.height(22.dp))

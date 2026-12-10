@@ -104,7 +104,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    ErrorBanner(state.error!!)
+                    state.error?.let { ErrorBanner(it) }
                     Spacer(Modifier.height(10.dp))
                     TextButton(onClick = viewModel::cargar) {
                         Text("Reintentar", color = VetPrimary, fontWeight = FontWeight.SemiBold)
@@ -125,10 +125,10 @@ fun HomeScreen(
                     item {
                         Spacer(Modifier.height(16.dp))
                     }
-                    if (state.error != null) {
+                    state.error?.let { mensaje ->
                         item {
                             ErrorBanner(
-                                message = state.error!!,
+                                message = mensaje,
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
                             Spacer(Modifier.height(12.dp))
@@ -172,12 +172,14 @@ fun HomeScreen(
                         Spacer(Modifier.height(10.dp))
                     }
                     item {
-                        if (state.proximaCita != null) {
+                        val cita = state.proximaCita
+                        cita?.let {
                             ProximaCitaCard(
-                                cita = state.proximaCita!!,
-                                onClick = { onVerCita(state.proximaCita!!.idCita) }
+                                cita = it,
+                                onClick = { onVerCita(it.idCita) }
                             )
-                        } else {
+                        }
+                        if (cita == null) {
                             SinCitaCard(onAgendarCita)
                         }
                     }

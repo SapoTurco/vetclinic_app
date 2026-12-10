@@ -119,7 +119,7 @@ fun CitasScreen(
                 state.loading -> LoadingScreen(message = "Cargando tus citas...")
                 state.error != null && state.citas.isEmpty() -> {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        ErrorBanner(state.error!!)
+                        state.error?.let { ErrorBanner(it) }
                     }
                 }
                 state.visibles.isEmpty() -> {

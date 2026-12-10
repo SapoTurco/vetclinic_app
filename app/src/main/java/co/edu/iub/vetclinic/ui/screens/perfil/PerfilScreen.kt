@@ -107,7 +107,7 @@ fun PerfilScreen(
                 }
             }
             else -> {
-                val cliente = state.cliente!!
+                val cliente = state.cliente ?: return@Scaffold
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -116,11 +116,11 @@ fun PerfilScreen(
                         .padding(16.dp)
                 ) {
                     if (state.error != null) {
-                        ErrorBanner(state.error!!)
+                        state.error?.let { ErrorBanner(it) }
                         Spacer(Modifier.height(12.dp))
                     }
                     if (state.mensaje != null) {
-                        SuccessBanner(state.mensaje!!)
+                        state.mensaje?.let { SuccessBanner(it) }
                         Spacer(Modifier.height(12.dp))
                     }
 
@@ -367,9 +367,9 @@ fun PerfilScreen(
                         isError = state.correoError != null,
                         supportingText = state.correoError
                     )
-                    if (state.error != null) {
+                    state.error?.let { mensaje ->
                         Spacer(Modifier.height(12.dp))
-                        ErrorBanner(state.error!!)
+                        ErrorBanner(mensaje)
                     }
                 }
             },

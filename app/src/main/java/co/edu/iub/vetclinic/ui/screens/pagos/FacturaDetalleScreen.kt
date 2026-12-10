@@ -88,13 +88,15 @@ fun FacturaDetalleScreen(
             ) {
                 ErrorBanner(state.error ?: "No se pudo cargar la factura.")
             }
-            else -> FacturaContenido(
-                factura = state.factura!!,
-                preparandoPago = state.preparandoPago,
-                errorPago = state.errorPago,
-                onPagar = viewModel::pagar,
-                modifier = Modifier.padding(innerPadding)
-            )
+            else -> state.factura?.let { factura ->
+                FacturaContenido(
+                    factura = factura,
+                    preparandoPago = state.preparandoPago,
+                    errorPago = state.errorPago,
+                    onPagar = viewModel::pagar,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
         }
     }
 }

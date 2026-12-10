@@ -77,8 +77,8 @@ fun MascotaFormScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
-                if (state.error != null) {
-                    ErrorBanner(state.error!!)
+                state.error?.let { mensaje ->
+                    ErrorBanner(mensaje)
                     Spacer(Modifier.height(12.dp))
                 }
 

@@ -140,9 +140,9 @@ fun LoginScreen(
                         }
                     )
 
-                    if (state.error != null) {
+                    state.error?.let { mensaje ->
                         Spacer(Modifier.height(12.dp))
-                        ErrorBanner(state.error!!)
+                        ErrorBanner(mensaje)
                     }
 
                     TextButton(

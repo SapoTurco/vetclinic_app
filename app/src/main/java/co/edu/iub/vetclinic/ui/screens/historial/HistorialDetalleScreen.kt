@@ -69,7 +69,7 @@ fun HistorialDetalleScreen(
             }
 
             else -> {
-                val historial = state.historial!!
+                val historial = state.historial ?: return@Scaffold
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
